@@ -8,64 +8,82 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class ModuleManager {
+    private static final Logger LOGGER = LoggerFactory.getLogger("mymod");
     private final List<Module> modules = new ArrayList<>();
 
     public void init() {
         // Combat
-        register(new AutoTotem(GLFW.GLFW_KEY_Z));
-        register(new AutoPearl(GLFW.GLFW_KEY_X));
+        registerSafely("AutoTotem", () -> new AutoTotem(GLFW.GLFW_KEY_Z));
+        registerSafely("AutoPearl", () -> new AutoPearl(GLFW.GLFW_KEY_X));
         // Movement
-        register(new Sprint(0));
-        register(new Flight(GLFW.GLFW_KEY_G));
-        register(new Speed(0));
-        register(new NoFall(0));
-        register(new Spider(0));
-        register(new AutoWalk(0));
-        register(new AutoJump(0));
-        register(new AirJump(0));
-        register(new Step(0));
-        register(new Sneak(0));
-        register(new Glide(0));
-        register(new Jesus(GLFW.GLFW_KEY_L));
+        registerSafely("Sprint", () -> new Sprint(0));
+        registerSafely("Flight", () -> new Flight(GLFW.GLFW_KEY_G));
+        registerSafely("Speed", () -> new Speed(0));
+        registerSafely("NoFall", () -> new NoFall(0));
+        registerSafely("Spider", () -> new Spider(0));
+        registerSafely("AutoWalk", () -> new AutoWalk(0));
+        registerSafely("AutoJump", () -> new AutoJump(0));
+        registerSafely("AirJump", () -> new AirJump(0));
+        registerSafely("Step", () -> new Step(0));
+        registerSafely("Sneak", () -> new Sneak(0));
+        registerSafely("Glide", () -> new Glide(0));
+        registerSafely("Jesus", () -> new Jesus(GLFW.GLFW_KEY_L));
         // Player
-        register(new FastPlace(0));
-        register(new AutoRespawn(0));
-        register(new NoHunger(0));
-        register(new AutoEat(0));
-        register(new AutoArmor(0));
-        register(new AutoLog(0));
-        register(new AutoHeal(0));
+        registerSafely("FastPlace", () -> new FastPlace(0));
+        registerSafely("AutoRespawn", () -> new AutoRespawn(0));
+        registerSafely("NoHunger", () -> new NoHunger(0));
+        registerSafely("AutoEat", () -> new AutoEat(0));
+        registerSafely("AutoArmor", () -> new AutoArmor(0));
+        registerSafely("AutoLog", () -> new AutoLog(0));
+        registerSafely("AutoHeal", () -> new AutoHeal(0));
         // Render
-        register(new Fullbright(GLFW.GLFW_KEY_B));
-        register(new Esp(GLFW.GLFW_KEY_N));
-        register(new StorageEsp(GLFW.GLFW_KEY_J));
-        register(new Tracers(0));
-        register(new Nametags(0));
-        register(new NoFire(0));
-        register(new Xray(GLFW.GLFW_KEY_H));
-        register(new BlockOutline(0));
-        register(new FovChanger(0));
+        registerSafely("Fullbright", () -> new Fullbright(GLFW.GLFW_KEY_B));
+        registerSafely("ESP", () -> new Esp(GLFW.GLFW_KEY_N));
+        registerSafely("StorageESP", () -> new StorageEsp(GLFW.GLFW_KEY_J));
+        registerSafely("Tracers", () -> new Tracers(0));
+        registerSafely("Nametags", () -> new Nametags(0));
+        registerSafely("NoFire", () -> new NoFire(0));
+        registerSafely("Xray", () -> new Xray(GLFW.GLFW_KEY_H));
+        registerSafely("BlockOutline", () -> new BlockOutline(0));
+        registerSafely("FovChanger", () -> new FovChanger(0));
         // Effects
-        register(new ChinaHat(GLFW.GLFW_KEY_K));
-        register(new Particles(0));
-        register(new HitEffects(0));
-        register(new WeaponFx(0));
-        register(new Ambience(0));
+        registerSafely("ChinaHat", () -> new ChinaHat(GLFW.GLFW_KEY_K));
+        registerSafely("Particles", () -> new Particles(0));
+        registerSafely("HitEffects", () -> new HitEffects(0));
+        registerSafely("WeaponFx", () -> new WeaponFx(0));
+        registerSafely("Ambience", () -> new Ambience(0));
         // Misc
-        register(new AntiAfk(0));
-        register(new CommandBinds(0));
-        register(new AutoLogin(0));
-        HudModule hud = new HudModule(0);
-        register(hud);
-        hud.setEnabled(true);
+        registerSafely("AntiAFK", () -> new AntiAfk(0));
+        registerSafely("CommandBinds", () -> new CommandBinds(0));
+        registerSafely("AutoLogin", () -> new AutoLogin(0));
+        registerSafely("HUD", () -> new HudModule(0));
+        HudModule hud = get(HudModule.class);
+        if (hud != null) {
+            try {
+                hud.setEnabled(true);
+            } catch (RuntimeException exception) {
+                LOGGER.error("Could not enable HUD module", exception);
+            }
+        }
     }
 
     public void register(Module m) { modules.add(m); }
+
+    private void registerSafely(String name, Supplier<? extends Module> factory) {
+        try {
+            register(factory.get());
+        } catch (RuntimeException exception) {
+            LOGGER.error("Could not initialize module {}", name, exception);
+        }
+    }
 
     public List<Module> getAll() { return modules; }
 

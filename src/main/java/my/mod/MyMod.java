@@ -81,11 +81,12 @@ public class MyMod implements ClientModInitializer {
     private static void initializeModules() {
         if (moduleInitAttempted) return;
         moduleInitAttempted = true;
+        ModuleManager manager = new ModuleManager();
+        MODULES = manager;
         try {
-            ModuleManager manager = new ModuleManager();
             manager.init();
-            MODULES = manager;
             Config.load();
+            MODULES_ERROR = null;
         } catch (RuntimeException exception) {
             MODULES_ERROR = exception.getClass().getSimpleName();
             LOGGER.error("Failed to initialize MyMod modules", exception);
