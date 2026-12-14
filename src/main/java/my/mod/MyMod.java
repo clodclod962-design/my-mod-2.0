@@ -5,6 +5,7 @@ import my.mod.gui.ClickGui;
 import my.mod.module.ModuleManager;
 import my.mod.module.impl.HudModule;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -13,18 +14,26 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import my.mod.module.impl.HitEffects;
 import net.minecraft.util.ActionResult;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class MyMod implements ClientModInitializer {
     /** Горячая клавиша меню. */
     public static final int GUI_KEY = GLFW.GLFW_KEY_RIGHT_SHIFT;
+    private static KeyBinding guiKeyBinding;
 
     public static ModuleManager MODULES;
-    private static boolean guiKeyWasDown;
 
     @Override
     public void onInitializeClient() {
+        guiKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.mymod.gui",
+                InputUtil.Type.KEYSYM,
+                GUI_KEY,
+                "category.mymod"
+        ));
+
         // Модули создаём, когда клиент уже полностью запущен (MinecraftClient точно существует).
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             try {
@@ -41,11 +50,9 @@ public class MyMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (MODULES == null) return;
 
-            // Правый Shift -> меню (опрашиваем клавишу напрямую, без KeyBinding)
-            boolean down = client.currentScreen == null
-                    && InputUtil.isKeyPressed(client.getWindow().getHandle(), GUI_KEY);
-            if (down && !guiKeyWasDown) client.setScreen(new ClickGui());
-            guiKeyWasDown = down || (client.currentScreen != null && guiKeyWasDown);
+            if (guiKeyBinding.wasPressed() && client.currentScreen == null) {
+                client.setScreen(new ClickGui());
+            }
 
             try { MODULES.onTick(); } catch (Throwable t) { t.printStackTrace(); }
         });

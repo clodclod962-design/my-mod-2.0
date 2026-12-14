@@ -24,7 +24,8 @@ The mod JAR is produced in `build/libs/`.
 1. Install Fabric Loader for Minecraft 1.20.1.
 2. Copy `build/libs/mymod-2.0.0.jar` and Fabric API into `.minecraft/mods`.
 3. Start Minecraft with Fabric.
-4. Press Right Shift to open the Dark Premium ClickGUI.
+4. Press Right Shift to open the Dark Premium ClickGUI. The key is registered in Minecraft's
+   Controls menu under the MyMod 2.0 category and can be rebound there.
 
 ## GitHub Actions download
 
