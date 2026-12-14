@@ -29,7 +29,7 @@ public class ClickGui extends Screen {
     private static final int COLOR_ACCENT_SOFT = 0xCC7B45D8;
     private static final int COLOR_MUTED = 0xFF9A9AA6;
 
-    private static Category selectedCategory = Category.COMBAT;
+    private static Category selectedCategory = Category.MOVEMENT;
     private static String search = "";
     private static int scroll;
     private static Module selectedModule;
@@ -152,7 +152,10 @@ public class ClickGui extends Screen {
                 settingY += height;
             }
         } else {
-            context.drawText(textRenderer, "No modules found", settingsX + 14, listY + 14, COLOR_MUTED, false);
+            String message = MyMod.MODULES_ERROR == null
+                    ? "Modules are still loading"
+                    : "Module initialization failed. Check latest.log";
+            context.drawText(textRenderer, message, settingsX + 14, listY + 14, COLOR_MUTED, false);
         }
     }
 

@@ -13,17 +13,22 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import my.mod.module.impl.HitEffects;
 import net.minecraft.util.ActionResult;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MyMod implements ClientModInitializer {
+    private static final Logger LOGGER = LoggerFactory.getLogger("mymod");
+
     /** Горячая клавиша меню. */
     public static final int GUI_KEY = GLFW.GLFW_KEY_RIGHT_SHIFT;
     private static KeyBinding guiKeyBinding;
 
     public static ModuleManager MODULES;
+    public static String MODULES_ERROR;
+    private static boolean moduleInitAttempted;
 
     @Override
     public void onInitializeClient() {
@@ -35,19 +40,11 @@ public class MyMod implements ClientModInitializer {
         ));
 
         // Модули создаём, когда клиент уже полностью запущен (MinecraftClient точно существует).
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
-            try {
-                ModuleManager mm = new ModuleManager();
-                mm.init();
-                MODULES = mm;
-                Config.load();
-            } catch (Throwable t) {
-                System.err.println("[MyMod] init failed: " + t);
-                t.printStackTrace();
-            }
-        });
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> initializeModules());
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (MODULES == null && !moduleInitAttempted) initializeModules();
+
             if (guiKeyBinding.wasPressed()
                     && client.player != null
                     && client.world != null
@@ -79,5 +76,19 @@ public class MyMod implements ClientModInitializer {
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Config.save());
+    }
+
+    private static void initializeModules() {
+        if (moduleInitAttempted) return;
+        moduleInitAttempted = true;
+        try {
+            ModuleManager manager = new ModuleManager();
+            manager.init();
+            MODULES = manager;
+            Config.load();
+        } catch (RuntimeException exception) {
+            MODULES_ERROR = exception.getClass().getSimpleName();
+            LOGGER.error("Failed to initialize MyMod modules", exception);
+        }
     }
 }
