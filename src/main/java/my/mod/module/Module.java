@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Module {
-    protected static final MinecraftClient mc = MinecraftClient.getInstance();
+    protected final MinecraftClient mc;
 
     private final String name;
     private final Category category;
@@ -21,6 +21,7 @@ public abstract class Module {
     private final List<Setting<?>> settings = new ArrayList<>();
 
     public Module(String name, Category category, int key) {
+        this.mc = MinecraftClient.getInstance();
         this.name = name;
         this.category = category;
         this.key = key;
