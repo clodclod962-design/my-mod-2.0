@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "my.mod.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "BlockMixin",
+    "ClientPlayNetworkHandlerMixin",
+    "ClientWorldMixin",
+    "EntityVelocityUpdateS2CPacketMixin",
+    "ExplosionS2CPacketMixin",
+    "FluidBlockMixin",
+    "InGameOverlayRendererMixin",
+    "EntityRenderDispatcherMixin",
+    "HeldItemRendererMixin",
+    "MinecraftClientAccessor",
+    "MinecraftClientMixin",
+    "PlayerMoveC2SPacketAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
