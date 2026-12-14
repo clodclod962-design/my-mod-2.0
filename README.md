@@ -31,6 +31,12 @@ The mod JAR is produced in `build/libs/`.
 Open the repository **Actions** page, select the latest **Build** workflow run, and download
 the `mymod-2.0-build` artifact. It contains the mod JAR, project ZIP, and resource-pack ZIP.
 
+## Direct release download
+
+Use the [MyMod 2.0 release](https://github.com/clodclod962-design/my-mod-2.0/releases/tag/v2.0.0)
+and download `mymod-2.0.0.jar` directly. Do not download or unzip `MyMod-2.0.zip` into `.minecraft/mods`;
+only the JAR belongs in the `mods` folder.
+
 Configuration is stored at `.minecraft/config/mymod.json`.
 
 ## Included
