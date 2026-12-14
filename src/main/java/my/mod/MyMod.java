@@ -48,12 +48,14 @@ public class MyMod implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (MODULES == null) return;
-
-            if (guiKeyBinding.wasPressed() && client.currentScreen == null) {
-                client.setScreen(new ClickGui());
+            if (guiKeyBinding.wasPressed()
+                    && client.player != null
+                    && client.world != null
+                    && !(client.currentScreen instanceof ClickGui)) {
+                client.setScreen(new ClickGui(client.currentScreen));
             }
 
+            if (MODULES == null) return;
             try { MODULES.onTick(); } catch (Throwable t) { t.printStackTrace(); }
         });
 

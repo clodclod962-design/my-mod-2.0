@@ -41,9 +41,11 @@ public class ClickGui extends Screen {
     private int dragX;
     private int dragWidth;
     private final long openedAt = System.currentTimeMillis();
+    private final Screen parent;
 
-    public ClickGui() {
+    public ClickGui(Screen parent) {
         super(Text.literal("MyMod 2.0"));
+        this.parent = parent;
     }
 
     @Override
@@ -289,6 +291,11 @@ public class ClickGui extends Screen {
     public void removed() {
         Config.save();
         super.removed();
+    }
+
+    @Override
+    public void close() {
+        if (client != null) client.setScreen(parent);
     }
 
     private static String keyName(int key) {
